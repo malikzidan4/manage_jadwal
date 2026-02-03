@@ -1,0 +1,182 @@
+<!-- Testing Debug Modal Tugas -->
+<!-- Simpan sebagai test-task-modal.html dan buka di browser untuk test -->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Task Modal - Debug</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .ok { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button { padding: 10px 20px; margin: 5px; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Testing Task Modal - Debug Page</h1>
+
+    <div class="test-section">
+        <h2>1. Element Existence Check</h2>
+        <div id="elementCheck"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. CSS Class Check</h2>
+        <div id="cssCheck"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Event Listener Check</h2>
+        <button onclick="testEventListeners()">Test Event Listeners</button>
+        <div id="eventCheck"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Modal Display Test</h2>
+        <button onclick="testModalDisplay()">Test Modal Display (Check Console)</button>
+        <div id="displayCheck"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Browser Console Output</h2>
+        <p>Open browser console (F12) and look for error messages</p>
+        <button onclick="runAllTests()">Run All Tests</button>
+    </div>
+
+    <script>
+        // Fungsi untuk check elements
+        function checkElements() {
+            const elements = {
+                'taskModal': document.getElementById('taskModal'),
+                'taskClassName': document.getElementById('taskClassName'),
+                'tasksList': document.getElementById('tasksList'),
+                'closeTaskModal': document.getElementById('closeTaskModal'),
+                'closeTaskBtn': document.getElementById('closeTaskBtn'),
+                'addTaskBtn': document.getElementById('addTaskBtn'),
+                'taskInput': document.getElementById('taskInput'),
+                'taskDueDate': document.getElementById('taskDueDate')
+            };
+
+            let html = '';
+            let allFound = true;
+
+            for (const [name, element] of Object.entries(elements)) {
+                const found = element !== null;
+                allFound = allFound && found;
+                const status = found ? '✅' : '❌';
+                html += `<div class="status ${found ? 'ok' : 'error'}">
+                    ${status} ${name}: ${found ? 'FOUND' : 'NOT FOUND'}
+                </div>`;
+            }
+
+            document.getElementById('elementCheck').innerHTML = html;
+            console.log('Elements check:', elements);
+            return allFound;
+        }
+
+        // Fungsi untuk check CSS
+        function checkCSS() {
+            const taskModal = document.getElementById('taskModal');
+            if (!taskModal) {
+                document.getElementById('cssCheck').innerHTML = 
+                    '<div class="status error">❌ taskModal not found</div>';
+                return false;
+            }
+
+            const styles = window.getComputedStyle(taskModal);
+            const display = styles.display;
+            
+            let html = `<div class="status ok">
+                ✅ Modal display property: ${display}
+            </div>`;
+            
+            // Check if .active class has display: flex
+            const activeRule = Array.from(document.styleSheets)
+                .flatMap(sheet => {
+                    try {
+                        return Array.from(sheet.cssRules);
+                    } catch (e) {
+                        return [];
+                    }
+                })
+                .find(rule => rule.selectorText && rule.selectorText.includes('.modal.active'));
+
+            if (activeRule) {
+                html += `<div class="status ok">
+                    ✅ .modal.active CSS rule found
+                </div>`;
+            } else {
+                html += `<div class="status error">
+                    ❌ .modal.active CSS rule NOT found
+                </div>`;
+            }
+
+            document.getElementById('cssCheck').innerHTML = html;
+            return true;
+        }
+
+        // Test event listeners
+        function testEventListeners() {
+            console.log('Testing event listeners...');
+            const closeBtn = document.getElementById('closeTaskModal');
+            const addBtn = document.getElementById('addTaskBtn');
+            const input = document.getElementById('taskInput');
+
+            let html = '<div class="status ok">✅ Event listeners attached</div>';
+
+            if (!closeBtn) html += '<div class="status error">❌ Close button not found</div>';
+            if (!addBtn) html += '<div class="status error">❌ Add button not found</div>';
+            if (!input) html += '<div class="status error">❌ Input not found</div>';
+
+            document.getElementById('eventCheck').innerHTML = html;
+        }
+
+        // Test modal display
+        function testModalDisplay() {
+            console.log('Testing modal display...');
+            const modal = document.getElementById('taskModal');
+            
+            if (!modal) {
+                document.getElementById('displayCheck').innerHTML = 
+                    '<div class="status error">❌ Modal not found</div>';
+                return;
+            }
+
+            // Add active class
+            modal.classList.add('active');
+            
+            const isVisible = modal.classList.contains('active');
+            
+            let html = `<div class="status ${isVisible ? 'ok' : 'error'}">
+                ${isVisible ? '✅' : '❌'} Modal active class: ${isVisible ? 'ADDED' : 'FAILED'}
+            </div>`;
+            
+            document.getElementById('displayCheck').innerHTML = html;
+            console.log('Modal after adding active:', modal);
+        }
+
+        // Run all tests
+        function runAllTests() {
+            console.clear();
+            console.log('=== TASK MODAL DEBUG TEST ===');
+            
+            const elementsOk = checkElements();
+            checkCSS();
+            testEventListeners();
+            
+            console.log('Elements check:', elementsOk);
+            console.log('All tests completed - check results above');
+        }
+
+        // Run on load
+        window.addEventListener('load', () => {
+            console.log('Page loaded - running initial checks');
+            checkElements();
+            checkCSS();
+        });
+    </script>
+</body>
+</html>

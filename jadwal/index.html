@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Kuliah - Sistem Informasi</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Library untuk PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                        <h1>Jadwal Kuliah</h1>
+                        <p class="subtitle">Sistem Informasi - Universitas Gunadarma</p>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="semester-info">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>Semester: 
+                            <select id="semesterSelect">
+                                <option value="1">1 (Ganjil)</option>
+                                <option value="2">2 (Genap)</option>
+                                <option value="3">3 (Ganjil)</option>
+                                <option value="4" selected>4 (Genap)</option>
+                                <option value="5">5 (Ganjil)</option>
+                                <option value="6">6 (Genap)</option>
+                                <option value="7">7 (Ganjil)</option>
+                                <option value="8">8 (Genap)</option>
+                            </select>
+                        </span>
+                    </div>
+                    <button class="btn btn-info" id="importBtn" title="Import Jadwal">
+                        <i class="fas fa-file-import"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="date-info">
+                <div class="current-date">
+                    <i class="fas fa-calendar-day"></i>
+                    <span id="currentDate">Senin, 1 Januari 2024</span>
+                </div>
+                <div class="current-time">
+                    <i class="fas fa-clock"></i>
+                    <span id="currentTime">00:00:00</span>
+                </div>
+                <div class="semester-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="semesterProgress"></div>
+                    </div>
+                    <span>Progress Semester: <span id="progressText">0%</span></span>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" id="todayBtn">
+                    <i class="fas fa-calendar-day"></i> Hari Ini
+                </button>
+                <button class="btn btn-secondary" id="weekViewBtn">
+                    <i class="fas fa-calendar-week"></i> Tampilkan Seminggu
+                </button>
+                <button class="btn btn-success" id="addClassBtn">
+                    <i class="fas fa-plus-circle"></i> Tambah Kelas
+                </button>
+                <button class="btn btn-warning" id="exportPdfBtn">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+            </div>
+            
+            <div class="filter-container">
+                <button class="filter-btn active" data-filter="all">
+                    <i class="fas fa-list"></i> Semua
+                </button>
+                <button class="filter-btn" data-filter="teori">
+                    <i class="fas fa-chalkboard-teacher"></i> Teori
+                </button>
+                <button class="filter-btn" data-filter="praktikum">
+                    <i class="fas fa-flask"></i> Praktikum
+                </button>
+                <button class="filter-btn" data-filter="responsi">
+                    <i class="fas fa-users"></i> Responsi
+                </button>
+                <button class="filter-btn" data-filter="sks">
+                    <i class="fas fa-sort-amount-down"></i> Urutkan SKS
+                </button>
+                <button class="filter-btn" data-filter="upcoming">
+                    <i class="fas fa-clock"></i> Mendatang
+                </button>
+            </div>
+        </header>
+        
+        <main>
+            <div class="next-class" id="nextClass">
+                <div class="next-class-header">
+                    <h2><i class="fas fa-bell"></i> Kelas Selanjutnya</h2>
+                    <div class="countdown" id="countdown">--:--:--</div>
+                </div>
+                <div id="nextClassDetails">
+                    <div class="empty-next-class">
+                        <i class="fas fa-calendar-check"></i>
+                        <p>Tidak ada kelas tersisa hari ini</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="schedule-container" id="scheduleContainer">
+                <!-- Jadwal akan diisi oleh JavaScript -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-calendar-plus"></i>
+                    <h3>Jadwal Kosong</h3>
+                    <p>Belum ada jadwal yang ditambahkan. Mulai dengan menambahkan kelas pertama Anda!</p>
+                    <button class="btn btn-primary" id="addFirstClassBtn">
+                        <i class="fas fa-plus-circle"></i> Tambah Kelas Pertama
+                    </button>
+                </div>
+            </div>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <i class="fas fa-book-open"></i>
+                    <div class="stat-info">
+                        <h3 id="totalCourses">0</h3>
+                        <p>Total Mata Kuliah</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-info">
+                        <h3 id="totalSKS">0</h3>
+                        <p>Total SKS</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <div class="stat-info">
+                        <h3 id="classesThisWeek">0</h3>
+                        <p>Kelas Minggu Ini</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-user-graduate"></i>
+                    <div class="stat-info">
+                        <h3 id="totalLecturers">0</h3>
+                        <p>Total Dosen</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="btn-action" id="quickAdd">
+                        <i class="fas fa-plus"></i>
+                        <span>Tambah Cepat</span>
+                    </button>
+                    <button class="btn-action" id="duplicateWeek">
+                        <i class="fas fa-copy"></i>
+                        <span>Duplikat Minggu</span>
+                    </button>
+                    <button class="btn-action" id="clearToday">
+                        <i class="fas fa-trash"></i>
+                        <span>Hapus Hari Ini</span>
+                    </button>
+                    <button class="btn-action" id="viewCalendar">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Lihat Kalender</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3><i class="fas fa-university"></i> Sistem Informasi</h3>
+                    <p>Universitas Gunadarma • Fakultas Ilmu Komputer</p>
+                    <p class="footer-note">Jadwal ini dibuat dan dikelola oleh Malik</p>
+                </div>
+                <div class="footer-actions">
+                    <button class="btn-footer" id="backupBtn">
+                        <i class="fas fa-save"></i> Backup Data
+                    </button>
+                    <button class="btn-footer" id="restoreBtn">
+                        <i class="fas fa-file-import"></i> Restore Data
+                    </button>
+                    <button class="btn-footer btn-danger" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reset Jadwal
+                    </button>
+                </div>
+            </div>
+            <p class="copyright">&copy; 2024 Jadwal Kuliah - Sistem Informasi. Semua hak dilindungi.</p>
+        </footer>
+    </div>
+
+    <!-- Modal untuk Tambah/Edit Kelas -->
+    <div class="modal" id="classModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Tambah Kelas Baru</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="classForm">
+                    <div class="form-group">
+                        <label for="className"><i class="fas fa-book"></i> Nama Mata Kuliah</label>
+                        <input type="text" id="className" required placeholder="Contoh: Basis Data">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="classCode"><i class="fas fa-hashtag"></i> Kode Mata Kuliah</label>
+                            <input type="text" id="classCode" required placeholder="Contoh: SI202">
+                        </div>
+                        <div class="form-group">
+                            <label for="classSKS"><i class="fas fa-weight"></i> Jumlah SKS</label>
+                            <select id="classSKS" required>
+                                <option value="">Pilih SKS</option>
+                                <option value="1">1 SKS</option>
+                                <option value="2" selected>2 SKS</option>
+                                <option value="3">3 SKS</option>
+                                <option value="4">4 SKS</option>
+                                <option value="6">6 SKS</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="classLecturer"><i class="fas fa-user-tie"></i> Dosen Pengampu</label>
+                        <input type="text" id="classLecturer" required placeholder="Nama dosen">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="classDay"><i class="fas fa-calendar"></i> Hari</label>
+                            <select id="classDay" required>
+                                <option value="">Pilih Hari</option>
+                                <option value="Senin">Senin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Kamis">Kamis</option>
+                                <option value="Jumat">Jumat</option>
+                                <option value="Sabtu">Sabtu</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="classType"><i class="fas fa-tag"></i> Jenis Kelas</label>
+                            <select id="classType" required>
+                                <option value="">Pilih Jenis</option>
+                                <option value="teori">Teori</option>
+                                <option value="praktikum">Praktikum</option>
+                                <option value="responsi">Responsi</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startTime"><i class="fas fa-clock"></i> Jam Mulai</label>
+                            <input type="time" id="startTime" required value="08:00">
+                        </div>
+                        <div class="form-group">
+                            <label for="endTime"><i class="fas fa-clock"></i> Jam Selesai</label>
+                            <input type="time" id="endTime" required value="09:40">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="classRoom"><i class="fas fa-door-open"></i> Ruangan</label>
+                        <input type="text" id="classRoom" required placeholder="Contoh: Lab. Komputer A">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="classColor"><i class="fas fa-palette"></i> Warna Kelas</label>
+                        <div class="color-picker">
+                            <input type="color" id="classColor" value="#4361ee">
+                            <div class="color-presets">
+                                <div class="color-preset" style="background-color: #4361ee;" data-color="#4361ee"></div>
+                                <div class="color-preset" style="background-color: #10b981;" data-color="#10b981"></div>
+                                <div class="color-preset" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                                <div class="color-preset" style="background-color: #8b5cf6;" data-color="#8b5cf6"></div>
+                                <div class="color-preset" style="background-color: #ef4444;" data-color="#ef4444"></div>
+                                <div class="color-preset" style="background-color: #06b6d4;" data-color="#06b6d4"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="classNotes"><i class="fas fa-sticky-note"></i> Catatan (Opsional)</label>
+                        <textarea id="classNotes" rows="3" placeholder="Tambah catatan tentang kelas ini..."></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">Batal</button>
+                        <button type="submit" class="btn btn-primary" id="saveClassBtn">Simpan Kelas</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Kelola Tasks -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content task-modal">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">Kelola Tugas - <span id="taskClassName"></span></h2>
+                <button class="close-modal" id="closeTaskModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="task-input-section">
+                    <div class="task-input-group">
+                        <input type="text" id="taskInput" placeholder="Tambahkan tugas baru..." class="task-input">
+                        <input type="date" id="taskDueDate" class="task-due-date">
+                        <button class="btn btn-primary btn-sm" id="addTaskBtn">
+                            <i class="fas fa-plus"></i> Tambah
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="tasks-container">
+                    <div class="tasks-list" id="tasksList">
+                        <div class="empty-tasks">
+                            <i class="fas fa-tasks"></i>
+                            <p>Belum ada tugas</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="closeTaskBtn">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Import -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-import"></i> Import Jadwal</h2>
+                <button class="close-modal" id="closeImportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-options">
+                    <div class="import-option">
+                        <h4><i class="fas fa-file-upload"></i> Upload File Backup</h4>
+                        <p>Upload file JSON dari backup sebelumnya</p>
+                        <input type="file" id="fileUpload" accept=".json" style="display: none;">
+                        <button class="btn btn-secondary" id="browseFileBtn">
+                            <i class="fas fa-folder-open"></i> Pilih File
+                        </button>
+                        <div id="fileName" class="file-name"></div>
+                    </div>
+                    <div class="import-option">
+                        <h4><i class="fas fa-paste"></i> Tempel JSON</h4>
+                        <p>Tempel data JSON langsung</p>
+                        <textarea id="jsonPaste" rows="6" placeholder="Tempel data JSON di sini..."></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelImportBtn">Batal</button>
+                    <button type="button" class="btn btn-primary" id="importDataBtn">
+                        <i class="fas fa-file-import"></i> Import Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loadingText">Memproses...</p>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/database.js"></script>
+    <script src="js/schedule-manager.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/pdf-export.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

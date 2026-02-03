@@ -1,0 +1,320 @@
+<!-- Test Task Modal - Comprehensive Debug -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task Modal Debug Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f5f5f5; }
+        .test-box { background: white; padding: 15px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .test-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .status { padding: 8px 12px; margin: 5px 0; border-radius: 4px; }
+        .ok { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: monospace; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        .step { margin: 20px 0; padding: 15px; background: #e7f3ff; border-left: 4px solid #2196F3; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Task Modal Debug Test</h1>
+    
+    <div class="test-box">
+        <div class="test-title">Step 1: Check DOM Structure</div>
+        <button onclick="testDOMStructure()">Run Test</button>
+        <div id="domTest"></div>
+    </div>
+
+    <div class="test-box">
+        <div class="test-title">Step 2: Check Modal CSS</div>
+        <button onclick="testModalCSS()">Run Test</button>
+        <div id="cssTest"></div>
+    </div>
+
+    <div class="test-box">
+        <div class="test-title">Step 3: Manual Modal Open</div>
+        <button onclick="testManualOpen()">Open Modal Manually</button>
+        <button onclick="testManualClose()">Close Modal</button>
+        <div id="manualTest"></div>
+    </div>
+
+    <div class="test-box">
+        <div class="test-title">Step 4: Check Event Listeners</div>
+        <button onclick="testEventListeners()">Run Test</button>
+        <div id="eventTest"></div>
+    </div>
+
+    <div class="test-box">
+        <div class="test-title">Step 5: Simulate Click</div>
+        <button onclick="testSimulateClick()">Simulate Task Button Click</button>
+        <div id="clickTest"></div>
+    </div>
+
+    <div class="test-box">
+        <div class="test-title">Step 6: Check Application</div>
+        <button onclick="testAppState()">Check App State</button>
+        <div id="appTest"></div>
+    </div>
+
+    <div class="step">
+        <strong>📝 Instructions:</strong>
+        <ol>
+            <li>Run each test sequentially</li>
+            <li>Look for ✅ (ok) or ❌ (error)</li>
+            <li>If error found, note the details</li>
+            <li>Open browser console (F12) and check for errors</li>
+            <li>Report any red (error) or yellow (warning) messages</li>
+        </ol>
+    </div>
+
+    <div class="step">
+        <strong>🔧 Troubleshooting Quick Links:</strong>
+        <ul>
+            <li><code>window.app</code> - Access app instance from console</li>
+            <li><code>window.app.uiManager</code> - Access UI manager</li>
+            <li><code>window.app.uiManager.taskModal</code> - Check modal element</li>
+            <li><code>document.getElementById('taskModal')</code> - Direct element check</li>
+        </ul>
+    </div>
+
+    <script>
+        // Test 1: DOM Structure
+        function testDOMStructure() {
+            let html = '';
+            
+            const elements = {
+                'taskModal': document.getElementById('taskModal'),
+                'taskClassName': document.getElementById('taskClassName'),
+                'tasksList': document.getElementById('tasksList'),
+                'taskInput': document.getElementById('taskInput'),
+                'taskDueDate': document.getElementById('taskDueDate'),
+                'addTaskBtn': document.getElementById('addTaskBtn'),
+                'closeTaskModalBtn': document.getElementById('closeTaskModal'),
+                'closeTaskBtn': document.getElementById('closeTaskBtn'),
+                'action buttons': document.querySelectorAll('.task-btn-action')
+            };
+
+            for (const [name, element] of Object.entries(elements)) {
+                let found = false;
+                if (element instanceof NodeList) {
+                    found = element.length > 0;
+                    html += `<div class="status ${found ? 'ok' : 'error'}">
+                        ${found ? '✅' : '❌'} ${name}: ${found ? `FOUND (${element.length} items)` : 'NOT FOUND'}
+                    </div>`;
+                } else {
+                    found = element !== null;
+                    html += `<div class="status ${found ? 'ok' : 'error'}">
+                        ${found ? '✅' : '❌'} ${name}: ${found ? 'FOUND' : 'NOT FOUND'}
+                    </div>`;
+                }
+            }
+
+            document.getElementById('domTest').innerHTML = html;
+            console.log('DOM Elements:', elements);
+        }
+
+        // Test 2: CSS
+        function testModalCSS() {
+            let html = '';
+            const modal = document.getElementById('taskModal');
+
+            if (!modal) {
+                html += '<div class="status error">❌ Modal not found</div>';
+                document.getElementById('cssTest').innerHTML = html;
+                return;
+            }
+
+            const styles = window.getComputedStyle(modal);
+            const display = styles.display;
+            
+            html += `<div class="status ok">✅ Modal display property: <code>${display}</code></div>`;
+
+            if (modal.classList.contains('active')) {
+                html += '<div class="status warning">⚠️ Modal already has .active class</div>';
+            } else {
+                html += '<div class="status ok">✅ Modal does not have .active class (ready to test)</div>';
+            }
+
+            document.getElementById('cssTest').innerHTML = html;
+        }
+
+        // Test 3: Manual Open
+        function testManualOpen() {
+            const modal = document.getElementById('taskModal');
+            const taskClassName = document.getElementById('taskClassName');
+            const tasksList = document.getElementById('tasksList');
+
+            if (!modal) {
+                document.getElementById('manualTest').innerHTML = '<div class="status error">❌ Modal not found</div>';
+                return;
+            }
+
+            // Set test data
+            if (taskClassName) taskClassName.textContent = "Test Class";
+            if (tasksList) {
+                tasksList.innerHTML = `
+                    <div class="task-item">
+                        <input type="checkbox" class="task-checkbox">
+                        <div class="task-content">
+                            <div class="task-title">Test Task 1</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Add active class
+            modal.classList.add('active');
+
+            document.getElementById('manualTest').innerHTML = `
+                <div class="status ok">✅ Modal.classList.add('active') executed</div>
+                <div class="status ok">✅ Modal should now be visible above</div>
+            `;
+
+            console.log('Modal opened manually');
+        }
+
+        function testManualClose() {
+            const modal = document.getElementById('taskModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.getElementById('manualTest').innerHTML += 
+                    '<div class="status ok">✅ Modal.classList.remove("active") executed</div>';
+            }
+        }
+
+        // Test 4: Event Listeners
+        function testEventListeners() {
+            let html = '';
+            const buttons = document.querySelectorAll('.task-btn-action');
+
+            html += `<div class="status ok">✅ Found <strong>${buttons.length}</strong> task-btn-action buttons</div>`;
+
+            if (buttons.length === 0) {
+                html += '<div class="status error">❌ No task buttons found - event listeners cannot attach</div>';
+            } else {
+                buttons.forEach((btn, i) => {
+                    const classId = btn.dataset.classId;
+                    const className = btn.dataset.className;
+                    const hasData = classId && className;
+                    html += `<div class="status ${hasData ? 'ok' : 'warning'}">
+                        ${hasData ? '✅' : '⚠️'} Button ${i + 1}: classId="${classId}", className="${className}"
+                    </div>`;
+                });
+            }
+
+            document.getElementById('eventTest').innerHTML = html;
+        }
+
+        // Test 5: Simulate Click
+        function testSimulateClick() {
+            let html = '';
+            const button = document.querySelector('.task-btn-action');
+
+            if (!button) {
+                html += '<div class="status error">❌ No task button found to click</div>';
+                document.getElementById('clickTest').innerHTML = html;
+                return;
+            }
+
+            html += '<div class="status warning">⚠️ Simulating click...</div>';
+            
+            // Create click event
+            const event = new MouseEvent('click', {
+                bubbles: true,
+                cancelable: true,
+                view: window
+            });
+
+            button.dispatchEvent(event);
+
+            html += '<div class="status ok">✅ Click event dispatched</div>';
+            html += '<div class="status warning">⚠️ Check if modal opened (check above or console)</div>';
+
+            document.getElementById('clickTest').innerHTML = html;
+            console.log('Click simulated on button:', button);
+        }
+
+        // Test 6: Check App State
+        function testAppState() {
+            let html = '';
+
+            // Check window.app
+            if (window.app) {
+                html += '<div class="status ok">✅ window.app exists</div>';
+                
+                if (window.app.uiManager) {
+                    html += '<div class="status ok">✅ window.app.uiManager exists</div>';
+                    
+                    const uim = window.app.uiManager;
+                    html += `<div class="status ${uim.taskModal ? 'ok' : 'error'}">
+                        ${uim.taskModal ? '✅' : '❌'} uiManager.taskModal: ${uim.taskModal ? 'cached' : 'null'}
+                    </div>`;
+                    
+                    html += `<div class="status ${uim.taskClassName ? 'ok' : 'error'}">
+                        ${uim.taskClassName ? '✅' : '❌'} uiManager.taskClassName: ${uim.taskClassName ? 'cached' : 'null'}
+                    </div>`;
+                    
+                    html += `<div class="status ${uim.tasksList ? 'ok' : 'error'}">
+                        ${uim.tasksList ? '✅' : '❌'} uiManager.tasksList: ${uim.tasksList ? 'cached' : 'null'}
+                    </div>`;
+                } else {
+                    html += '<div class="status error">❌ window.app.uiManager NOT found</div>';
+                }
+            } else {
+                html += '<div class="status error">❌ window.app NOT found - App might not be loaded</div>';
+            }
+
+            document.getElementById('appTest').innerHTML = html;
+            console.log('App state:', window.app);
+        }
+
+        // Run initial checks on page load
+        window.addEventListener('load', () => {
+            console.log('=== TASK MODAL DEBUG PAGE LOADED ===');
+            testDOMStructure();
+            testModalCSS();
+            console.log('Initial checks complete - run other tests manually');
+        });
+    </script>
+
+    <!-- Import actual modal from main app for testing -->
+    <style>
+        .task-modal-test {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 10000;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .task-modal-test.active {
+            display: block;
+        }
+
+        .task-modal-test.active + .modal-overlay {
+            display: block;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+        }
+    </style>
+
+</body>
+</html>

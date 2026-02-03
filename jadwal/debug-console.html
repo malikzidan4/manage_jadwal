@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💻 Task Modal Debug Console</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .console {
+            background: #252526;
+            border: 1px solid #3e3e42;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .console-line {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #3e3e42;
+            padding-left: 10px;
+        }
+
+        .log-info {
+            color: #4fc3f7;
+            border-left-color: #4fc3f7;
+        }
+
+        .log-success {
+            color: #81c784;
+            border-left-color: #81c784;
+        }
+
+        .log-error {
+            color: #ef5350;
+            border-left-color: #ef5350;
+        }
+
+        .log-warning {
+            color: #ffb74d;
+            border-left-color: #ffb74d;
+        }
+
+        .log-debug {
+            color: #9575cd;
+            border-left-color: #9575cd;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 15px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: #005a9e;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.danger {
+            background: #ef5350;
+        }
+
+        button.danger:hover {
+            background: #e53935;
+        }
+
+        button.success {
+            background: #81c784;
+        }
+
+        button.success:hover {
+            background: #66bb6a;
+        }
+
+        .info-panel {
+            background: #1e1e1e;
+            border: 1px solid #3e3e42;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-panel h3 {
+            color: #4fc3f7;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #2d2d30;
+            font-size: 12px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #9cdcfe;
+        }
+
+        .info-value {
+            color: #ce9178;
+            font-weight: bold;
+        }
+
+        .status-ok {
+            color: #81c784;
+        }
+
+        .status-error {
+            color: #ef5350;
+        }
+
+        .status-warning {
+            color: #ffb74d;
+        }
+
+        .scrollable {
+            overflow-x: auto;
+        }
+
+        pre {
+            background: #252526;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        .hint {
+            background: #2d2d30;
+            border-left: 4px solid #4fc3f7;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+
+        .hint-title {
+            color: #4fc3f7;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        code {
+            background: #3e3e42;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #ce9178;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Task Modal Debug Console</h1>
+            <p>Real-time debugging for Task Modal issues - Click buttons to run tests</p>
+        </div>
+
+        <div class="controls">
+            <button onclick="runFullDiagnostic()">▶️ Full Diagnostic</button>
+            <button onclick="checkDOMElements()">🏗️ Check DOM</button>
+            <button onclick="checkDatabase()">💾 Check Database</button>
+            <button onclick="checkEventListeners()">👂 Check Listeners</button>
+            <button onclick="testOpenModal()">🪟 Test Modal Open</button>
+            <button onclick="showConsoleGuide()" class="success">❓ Show Guide</button>
+            <button onclick="clearConsole()" class="danger">🗑️ Clear Console</button>
+        </div>
+
+        <div class="info-panel" id="statusPanel">
+            <h3>📊 System Status</h3>
+            <div class="info-item">
+                <span class="info-label">Status:</span>
+                <span class="info-value" id="systemStatus">Waiting for test...</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Last Test:</span>
+                <span class="info-value" id="lastTest">None</span>
+            </div>
+        </div>
+
+        <div class="console" id="debugConsole"></div>
+
+        <div class="hint">
+            <div class="hint-title">💡 How to use:</div>
+            1. Click a test button above to run diagnostic checks<br>
+            2. Look for <span style="color: #81c784;">✓</span> (success) or <span style="color: #ef5350;">✗</span> (error)<br>
+            3. Scroll up/down to see all messages<br>
+            4. Copy console output and send for help if needed
+        </div>
+    </div>
+
+    <script>
+        const debugConsole = document.getElementById('debugConsole');
+        const systemStatus = document.getElementById('systemStatus');
+        const lastTest = document.getElementById('lastTest');
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const line = document.createElement('div');
+            line.className = `console-line log-${type}`;
+            line.textContent = `[${timestamp}] ${message}`;
+            debugConsole.appendChild(line);
+            debugConsole.scrollTop = debugConsole.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function clearConsole() {
+            debugConsole.innerHTML = '';
+            log('Console cleared', 'info');
+        }
+
+        function updateStatus(status) {
+            systemStatus.textContent = status;
+            lastTest.textContent = new Date().toLocaleTimeString();
+        }
+
+        function runFullDiagnostic() {
+            clearConsole();
+            updateStatus('Running full diagnostic...');
+            
+            log('═══════════════════════════════════════', 'debug');
+            log('FULL DIAGNOSTIC TEST', 'info');
+            log('═══════════════════════════════════════', 'debug');
+            
+            checkDOMElements();
+            setTimeout(() => checkEventListeners(), 500);
+            setTimeout(() => checkDatabase(), 1000);
+            setTimeout(() => checkApplicationState(), 1500);
+            setTimeout(() => {
+                updateStatus('✓ Diagnostic complete');
+                log('═══════════════════════════════════════', 'debug');
+                log('End of diagnostic', 'info');
+            }, 2000);
+        }
+
+        function checkDOMElements() {
+            log('Checking DOM elements...', 'info');
+            
+            const elements = {
+                'taskModal': document.getElementById('taskModal'),
+                'taskClassName': document.getElementById('taskClassName'),
+                'tasksList': document.getElementById('tasksList'),
+                'taskInput': document.getElementById('taskInput'),
+                'taskDueDate': document.getElementById('taskDueDate'),
+                'addTaskBtn': document.getElementById('addTaskBtn'),
+                'closeTaskModalBtn': document.getElementById('closeTaskModal'),
+                'classModal': document.getElementById('classModal'),
+                'scheduleContainer': document.getElementById('scheduleContainer'),
+                'task buttons': document.querySelectorAll('.task-btn-action')
+            };
+
+            let allOk = true;
+            for (const [name, element] of Object.entries(elements)) {
+                if (element instanceof NodeList) {
+                    const found = element.length > 0;
+                    log(`  ${found ? '✓' : '✗'} ${name}: ${found ? 'Found (' + element.length + ')' : 'NOT FOUND'}`, 
+                        found ? 'success' : 'error');
+                    allOk = allOk && found;
+                } else {
+                    const found = element !== null;
+                    log(`  ${found ? '✓' : '✗'} ${name}: ${found ? 'Found' : 'NOT FOUND'}`, 
+                        found ? 'success' : 'error');
+                    allOk = allOk && found;
+                }
+            }
+            
+            updateStatus(allOk ? '✓ DOM OK' : '✗ DOM issues found');
+            return allOk;
+        }
+
+        function checkEventListeners() {
+            log('Checking event listeners...', 'info');
+            
+            const buttons = document.querySelectorAll('.task-btn-action');
+            log(`  Found ${buttons.length} task buttons`, 'info');
+            
+            if (buttons.length === 0) {
+                log('  ✗ No task buttons found!', 'error');
+                updateStatus('✗ No task buttons');
+                return false;
+            }
+
+            buttons.forEach((btn, i) => {
+                const classId = btn.dataset.classId;
+                const className = btn.dataset.className;
+                const hasData = classId && className;
+                log(`  ${hasData ? '✓' : '✗'} Button ${i + 1}: classId="${classId}", className="${className}"`,
+                    hasData ? 'success' : 'warning');
+            });
+
+            updateStatus('✓ Listeners checked');
+            return true;
+        }
+
+        function checkDatabase() {
+            log('Checking database...', 'info');
+            
+            try {
+                if (window.app && window.app.scheduleManager && window.app.scheduleManager.database) {
+                    const db = window.app.scheduleManager.database;
+                    log(`  ✓ Database available: ${db.db ? 'Connected' : 'Initializing...'}`, 'success');
+                    
+                    if (db.db) {
+                        const stores = Array.from(db.db.objectStoreNames);
+                        log(`  ✓ Object stores: ${stores.join(', ')}`, 'success');
+                        
+                        if (stores.includes('tasks')) {
+                            log(`  ✓ Tasks store exists`, 'success');
+                        } else {
+                            log(`  ✗ Tasks store NOT found!`, 'error');
+                        }
+                    }
+                } else {
+                    log(`  ✗ Database not accessible`, 'error');
+                    updateStatus('✗ Database not ready');
+                    return false;
+                }
+            } catch (error) {
+                log(`  ✗ Error checking database: ${error.message}`, 'error');
+                updateStatus('✗ Database error');
+                return false;
+            }
+            
+            updateStatus('✓ Database OK');
+            return true;
+        }
+
+        function checkApplicationState() {
+            log('Checking application state...', 'info');
+            
+            try {
+                // Check app
+                if (!window.app) {
+                    log(`  ✗ window.app is not defined`, 'error');
+                    updateStatus('✗ App not initialized');
+                    return false;
+                }
+                log(`  ✓ App initialized`, 'success');
+
+                // Check scheduleManager
+                if (!window.app.scheduleManager) {
+                    log(`  ✗ scheduleManager not found`, 'error');
+                    return false;
+                }
+                log(`  ✓ ScheduleManager available`, 'success');
+
+                // Check uiManager
+                if (!window.app.uiManager) {
+                    log(`  ✗ UIManager not found`, 'error');
+                    return false;
+                }
+                log(`  ✓ UIManager available`, 'success');
+
+                // Check if UIManager has modal elements cached
+                const uim = window.app.uiManager;
+                log(`  ${uim.taskModal ? '✓' : '✗'} taskModal cached: ${uim.taskModal ? 'Yes' : 'No'}`, 
+                    uim.taskModal ? 'success' : 'warning');
+                log(`  ${uim.taskClassName ? '✓' : '✗'} taskClassName cached: ${uim.taskClassName ? 'Yes' : 'No'}`, 
+                    uim.taskClassName ? 'success' : 'warning');
+                log(`  ${uim.tasksList ? '✓' : '✗'} tasksList cached: ${uim.tasksList ? 'Yes' : 'No'}`, 
+                    uim.tasksList ? 'success' : 'warning');
+
+            } catch (error) {
+                log(`  ✗ Error checking app state: ${error.message}`, 'error');
+                updateStatus('✗ App state error');
+                return false;
+            }
+            
+            updateStatus('✓ App state OK');
+            return true;
+        }
+
+        function testOpenModal() {
+            clearConsole();
+            updateStatus('Testing modal open...');
+            log('Attempting to open task modal...', 'info');
+            
+            try {
+                if (!window.app || !window.app.uiManager) {
+                    log('✗ App not initialized', 'error');
+                    updateStatus('✗ App not ready');
+                    return;
+                }
+
+                // Try to open modal with test data
+                window.app.uiManager.openTaskModal(1, 'Test Class');
+                log('✓ openTaskModal() called successfully', 'success');
+                
+                // Check if modal has active class
+                const modal = document.getElementById('taskModal');
+                if (modal && modal.classList.contains('active')) {
+                    log('✓ Modal has active class', 'success');
+                    log('✓ Modal should be visible', 'success');
+                    updateStatus('✓ Modal opened!');
+                } else {
+                    log('✗ Modal does not have active class', 'error');
+                    updateStatus('✗ Modal not visible');
+                }
+                
+            } catch (error) {
+                log(`✗ Error opening modal: ${error.message}`, 'error');
+                log(`   Stack: ${error.stack}`, 'error');
+                updateStatus('✗ Error opening modal');
+            }
+        }
+
+        function showConsoleGuide() {
+            clearConsole();
+            log('═════════════════════════════════════════', 'debug');
+            log('BROWSER CONSOLE GUIDE', 'info');
+            log('═════════════════════════════════════════', 'debug');
+            log('', 'info');
+            log('To see detailed logs in browser DevTools:', 'info');
+            log('1. Press F12 to open DevTools', 'info');
+            log('2. Go to Console tab', 'info');
+            log('3. Click task button on page', 'info');
+            log('4. Look for [openTaskModal] and [Task Button Click] messages', 'info');
+            log('', 'info');
+            log('Try these commands in console:', 'debug');
+            log('', 'info');
+            log('// Check if app is ready', 'debug');
+            log('window.app', 'debug');
+            log('', 'info');
+            log('// Check modal element', 'debug');
+            log('document.getElementById("taskModal")', 'debug');
+            log('', 'info');
+            log('// Manually open modal', 'debug');
+            log('window.app.uiManager.openTaskModal(1, "Test")', 'debug');
+            log('', 'info');
+            log('// Check all tasks', 'debug');
+            log('window.app.scheduleManager.database.getAllTasks()', 'debug');
+            log('', 'info');
+            log('═════════════════════════════════════════', 'debug');
+        }
+
+        // Auto-check when page loads
+        window.addEventListener('load', () => {
+            log('Debug console loaded', 'info');
+            updateStatus('Ready for testing');
+        });
+    </script>
+</body>
+</html>
